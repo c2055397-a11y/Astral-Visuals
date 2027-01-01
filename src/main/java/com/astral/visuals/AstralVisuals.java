@@ -1,5 +1,7 @@
 package com.astral.visuals;
 
+import com.astral.visuals.core.Events;
+import com.astral.visuals.core.ModuleManager;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
@@ -20,8 +22,7 @@ public class AstralVisuals {
     private void setup(FMLClientSetupEvent event) {
         ClientRegistry.registerKeyBinding(MENU);
         ClientRegistry.registerKeyBinding(ZOOM);
-        Modules.load();
+        ModuleManager.load();
         MinecraftForge.EVENT_BUS.register(new Events());
-        MinecraftForge.EVENT_BUS.register(new WorldVisuals());
     }
 }

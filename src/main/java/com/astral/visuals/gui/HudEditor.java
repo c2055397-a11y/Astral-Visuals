@@ -1,22 +1,35 @@
-package com.astral.visuals;
+package com.astral.visuals.gui;
 
+import com.astral.visuals.core.HudModule;
+import com.astral.visuals.core.Module;
+import com.astral.visuals.core.ModuleManager;
+import com.astral.visuals.render.Draw;
 import com.mojang.blaze3d.matrix.MatrixStack;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.util.text.StringTextComponent;
 
-/** Перетаскивание элементов HUD. Сами элементы рисует Events, здесь только рамки. */
+/** Перетаскивание элементов HUD: сами элементы рисуют модули, здесь только рамки. */
 public class HudEditor extends Screen {
-    private Module dragging;
+    private HudModule dragging;
     private int offsetX, offsetY;
 
     public HudEditor() {
         super(new StringTextComponent("HUD"));
     }
 
+    private static List<HudModule> elements() {
+        List<HudModule> result = new ArrayList<>();
+        for (Module m : ModuleManager.MODULES) {
+            if (m instanceof HudModule && m.isEnabled() && ((HudModule) m).width > 0) result.add((HudModule) m);
+        }
+        return result;
+    }
+
     @Override
     public void render(MatrixStack ms, int mouseX, int mouseY, float partial) {
-        for (Module m : Modules.ALL) {
-            if (!m.enabled || m.width == 0) continue;
+        for (HudModule m : elements()) {
             int color = m == dragging ? Draw.ACCENT : Draw.MUTED;
             fill(ms, m.x - 1, m.y - 1, m.x + m.width + 1, m.y, color);
             fill(ms, m.x - 1, m.y + m.height, m.x + m.width + 1, m.y + m.height + 1, color);
@@ -29,12 +42,10 @@ public class HudEditor extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        for (Module m : Modules.ALL) {
-            if (!m.enabled || m.width == 0) continue;
+        for (HudModule m : elements()) {
             if (mx >= m.x && mx < m.x + m.width && my >= m.y && my < m.y + m.height) {
                 if (button == 1) {
-                    m.x = m.defaultX;
-                    m.y = m.defaultY;
+                    m.resetPosition();
                 } else {
                     dragging = m;
                     offsetX = (int) mx - m.x;
@@ -43,7 +54,7 @@ public class HudEditor extends Screen {
                 return true;
             }
         }
-        return super.mouseClicked(mx, my, button);
+        return false;
     }
 
     @Override
@@ -67,7 +78,7 @@ public class HudEditor extends Screen {
 
     @Override
     public void removed() {
-        Modules.save();
+        ModuleManager.save();
     }
 
     @Override
