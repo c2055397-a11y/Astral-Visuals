@@ -23,7 +23,25 @@ public final class Modules {
     public static final Module ZOOM = new Module("zoom", "Зум (клавиша C)", "Визуалы", true);
     public static final Module.Slider ZOOM_POWER = ZOOM.slider("Сила", 2, 8, 4);
 
-    public static final List<Module> ALL = Arrays.asList(WATERMARK, COORDS, FULLBRIGHT, ZOOM);
+    public static final Module BLOCK = new Module("block", "Block Overlay", "Визуалы", false);
+    public static final Module.Toggle BLOCK_OUTLINE = BLOCK.toggle("Контур", true);
+    public static final Module.Toggle BLOCK_FILL = BLOCK.toggle("Заливка", true);
+    public static final Module.Slider BLOCK_HUE = BLOCK.slider("Цвет", 0, 360, 172);
+    public static final Module.Slider BLOCK_ALPHA = BLOCK.slider("Прозрачн.", 0.1f, 0.8f, 0.3f);
+    public static final Module.Slider BLOCK_WIDTH = BLOCK.slider("Толщина", 1, 6, 2);
+
+    public static final Module ATMOSPHERE = new Module("atmosphere", "Atmosphere", "Визуалы", false);
+    public static final Module.Slider HOUR = ATMOSPHERE.slider("Час", 0, 23.9f, 18);
+
+    public static final Module JUMP = new Module("jump", "Jump Circles", "Визуалы", false);
+    public static final Module.Slider JUMP_HUE = JUMP.slider("Цвет", 0, 360, 172);
+    public static final Module.Slider JUMP_SIZE = JUMP.slider("Радиус", 0.5f, 3, 1.4f);
+
+    public static final Module TARGET = new Module("target", "Target ESP", "Визуалы", false);
+    public static final Module.Slider TARGET_HUE = TARGET.slider("Цвет", 0, 360, 265);
+
+    public static final List<Module> ALL = Arrays.asList(
+            WATERMARK, COORDS, FULLBRIGHT, ZOOM, BLOCK, ATMOSPHERE, JUMP, TARGET);
     public static final String[] CATEGORIES = {"HUD", "Визуалы"};
 
     /** Яркость игрока до включения Fullbright; меньше нуля — ничего не сохранено. */

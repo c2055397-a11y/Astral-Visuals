@@ -22,5 +22,6 @@ public class AstralVisuals {
         ClientRegistry.registerKeyBinding(ZOOM);
         Modules.load();
         MinecraftForge.EVENT_BUS.register(new Events());
+        MinecraftForge.EVENT_BUS.register(new WorldVisuals());
     }
 }

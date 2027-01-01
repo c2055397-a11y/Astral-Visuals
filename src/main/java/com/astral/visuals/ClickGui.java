@@ -3,6 +3,7 @@ package com.astral.visuals;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.util.text.StringTextComponent;
+import org.lwjgl.opengl.GL11;
 
 /** Меню: категории слева, карточки функций справа. ПКМ по карточке открывает настройки. */
 public class ClickGui extends Screen {
@@ -11,6 +12,7 @@ public class ClickGui extends Screen {
     private static String category = "HUD";
 
     private Module.Slider dragging;
+    private int scroll;
 
     public ClickGui() {
         super(new StringTextComponent("Astral Visuals"));
@@ -44,7 +46,12 @@ public class ClickGui extends Screen {
             cy += 24;
         }
 
-        int my = y + 10;
+        scroll = Math.max(0, Math.min(scroll, maxScroll()));
+        double scale = minecraft.getWindow().getGuiScale();
+        GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        GL11.glScissor((int) (cardX() * scale), (int) (minecraft.getWindow().getHeight() - (y + H - 10) * scale),
+                (int) (cardW() * scale), (int) ((H - 20) * scale));
+        int my = y + 10 - scroll;
         for (Module m : Modules.ALL) {
             if (!m.category.equals(category)) continue;
             Draw.round(ms, cardX(), my, cardW(), heightOf(m), 6, Draw.CARD);
@@ -68,8 +75,23 @@ public class ClickGui extends Screen {
             }
             my += heightOf(m) + 6;
         }
+        GL11.glDisable(GL11.GL_SCISSOR_TEST);
         font.draw(ms, "ПКМ — настройки", x + 10, y + H - 14, Draw.MUTED);
         super.render(ms, mouseX, mouseY, partial);
+    }
+
+    private int maxScroll() {
+        int total = -6;
+        for (Module m : Modules.ALL) {
+            if (m.category.equals(category)) total += heightOf(m) + 6;
+        }
+        return Math.max(0, total - (H - 20));
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double delta) {
+        scroll = Math.max(0, Math.min(maxScroll(), scroll - (int) (delta * 18)));
+        return true;
     }
 
     private void drawSwitch(MatrixStack ms, int x, int y, boolean on) {
@@ -87,11 +109,13 @@ public class ClickGui extends Screen {
         for (String c : Modules.CATEGORIES) {
             if (inside(mx, my, left() + 6, cy, SIDE - 12, 20)) {
                 category = c;
+                scroll = 0;
                 return true;
             }
             cy += 24;
         }
-        int y = top() + 10;
+        if (!inside(mx, my, cardX(), top() + 10, cardW(), H - 20)) return super.mouseClicked(mx, my, button);
+        int y = top() + 10 - scroll;
         for (Module m : Modules.ALL) {
             if (!m.category.equals(category)) continue;
             if (inside(mx, my, cardX(), y, cardW(), CARD_H)) {
