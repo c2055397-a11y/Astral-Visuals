@@ -30,6 +30,11 @@ public class Module {
     public final String id, name, category;
     public boolean enabled;
     public boolean expanded;
+    /** Положение на экране и последний нарисованный размер (только для HUD). */
+    public int x, y, width, height;
+    public int defaultX, defaultY;
+    /** Анимация переключателя: 0 — выключено, 1 — включено. */
+    public float anim;
     public final List<Toggle> toggles = new ArrayList<>();
     public final List<Slider> sliders = new ArrayList<>();
 
@@ -38,6 +43,12 @@ public class Module {
         this.name = name;
         this.category = category;
         this.enabled = enabled;
+    }
+
+    Module at(int x, int y) {
+        this.x = this.defaultX = x;
+        this.y = this.defaultY = y;
+        return this;
     }
 
     Toggle toggle(String name, boolean value) {

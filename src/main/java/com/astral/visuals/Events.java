@@ -56,22 +56,28 @@ public class Events {
         if (event.getType() != RenderGameOverlayEvent.ElementType.ALL) return;
         if (mc.player == null || mc.options.renderDebug) return;
         MatrixStack ms = event.getMatrixStack();
-        int y = 6;
-        if (Modules.WATERMARK.enabled) {
-            drawWatermark(ms, 6, y);
-            y += 24;
-        }
+        if (Modules.WATERMARK.enabled) drawWatermark(ms, Modules.WATERMARK);
         if (Modules.COORDS.enabled) {
             String text = String.format("XYZ  %d  %d  %d",
                     (int) Math.floor(mc.player.getX()),
                     (int) Math.floor(mc.player.getY()),
                     (int) Math.floor(mc.player.getZ()));
-            Draw.round(ms, 6, y, mc.font.width(text) + 12, 16, 5, Draw.BG);
-            mc.font.draw(ms, text, 12, y + 4, Draw.TEXT);
+            Module m = Modules.COORDS;
+            place(m, mc.font.width(text) + 12, 16);
+            Draw.round(ms, m.x, m.y, m.width, m.height, 5, Draw.BG);
+            mc.font.draw(ms, text, m.x + 6, m.y + 4, Draw.TEXT);
         }
     }
 
-    private void drawWatermark(MatrixStack ms, int x, int y) {
+    /** Запоминает размер элемента и не даёт ему уехать за край экрана. */
+    private void place(Module m, int w, int h) {
+        m.width = w;
+        m.height = h;
+        m.x = Math.max(0, Math.min(m.x, mc.getWindow().getGuiScaledWidth() - w));
+        m.y = Math.max(0, Math.min(m.y, mc.getWindow().getGuiScaledHeight() - h));
+    }
+
+    private void drawWatermark(MatrixStack ms, Module m) {
         String name = "Astral";
         String sub = "Visuals";
         StringBuilder stats = new StringBuilder();
@@ -85,6 +91,8 @@ public class Events {
         int statsW = stats.length() > 0 ? mc.font.width(stats.toString()) + 12 : 0;
         int w = 20 + nameW + 3 + subW + statsW + 8;
 
+        place(m, w, 20);
+        int x = m.x, y = m.y;
         Draw.round(ms, x, y, w, 20, 6, Draw.BG);
         Draw.round(ms, x + 6, y + 18, w - 12, 2, 1, Draw.ACCENT);
         Draw.star(ms, x + 7, y + 5, Draw.ACCENT);

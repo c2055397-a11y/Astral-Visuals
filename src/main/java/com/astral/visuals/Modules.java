@@ -12,11 +12,11 @@ import java.util.List;
 import java.util.Properties;
 
 public final class Modules {
-    public static final Module WATERMARK = new Module("watermark", "Водяной знак", "HUD", true);
+    public static final Module WATERMARK = new Module("watermark", "Водяной знак", "HUD", true).at(6, 6);
     public static final Module.Toggle SHOW_PING = WATERMARK.toggle("Пинг", true);
     public static final Module.Toggle SHOW_FPS = WATERMARK.toggle("FPS", true);
 
-    public static final Module COORDS = new Module("coords", "Координаты", "HUD", false);
+    public static final Module COORDS = new Module("coords", "Координаты", "HUD", false).at(6, 30);
 
     public static final Module FULLBRIGHT = new Module("fullbright", "Полная яркость", "Визуалы", false);
 
@@ -57,6 +57,8 @@ public final class Modules {
         try (InputStream in = Files.newInputStream(file())) {
             p.load(in);
             for (Module m : ALL) {
+                m.x = Integer.parseInt(p.getProperty(m.id + ".x", String.valueOf(m.x)));
+                m.y = Integer.parseInt(p.getProperty(m.id + ".y", String.valueOf(m.y)));
                 m.enabled = Boolean.parseBoolean(p.getProperty(m.id, String.valueOf(m.enabled)));
                 for (Module.Toggle t : m.toggles) {
                     t.value = Boolean.parseBoolean(p.getProperty(m.id + "." + t.name, String.valueOf(t.value)));
@@ -76,6 +78,8 @@ public final class Modules {
         Properties p = new Properties();
         for (Module m : ALL) {
             p.setProperty(m.id, String.valueOf(m.enabled));
+            p.setProperty(m.id + ".x", String.valueOf(m.x));
+            p.setProperty(m.id + ".y", String.valueOf(m.y));
             for (Module.Toggle t : m.toggles) p.setProperty(m.id + "." + t.name, String.valueOf(t.value));
             for (Module.Slider s : m.sliders) p.setProperty(m.id + "." + s.name, String.valueOf(s.value));
         }

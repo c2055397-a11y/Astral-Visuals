@@ -13,13 +13,18 @@ public class ClickGui extends Screen {
 
     private Module.Slider dragging;
     private int scroll;
+    private final long opened = System.currentTimeMillis();
+    private long lastFrame = System.currentTimeMillis();
 
     public ClickGui() {
         super(new StringTextComponent("Astral Visuals"));
     }
 
     private int left() { return (width - W) / 2; }
-    private int top() { return (height - H) / 2; }
+    private int top() {
+        float t = Math.min(1, (System.currentTimeMillis() - opened) / 180f);
+        return (height - H) / 2 + Math.round(16 * (1 - t) * (1 - t));
+    }
     private int cardX() { return left() + SIDE + 8; }
     private int cardW() { return W - SIDE - 16; }
 
@@ -30,6 +35,12 @@ public class ClickGui extends Screen {
     @Override
     public void render(MatrixStack ms, int mouseX, int mouseY, float partial) {
         renderBackground(ms);
+        long now = System.currentTimeMillis();
+        float step = Math.min(1, (now - lastFrame) / 120f);
+        lastFrame = now;
+        for (Module m : Modules.ALL) {
+            m.anim += ((m.enabled ? 1 : 0) - m.anim) * step;
+        }
         int x = left(), y = top();
         Draw.round(ms, x, y, W, H, 10, Draw.BG);
         Draw.star(ms, x + 10, y + 11, Draw.ACCENT);
@@ -56,12 +67,12 @@ public class ClickGui extends Screen {
             if (!m.category.equals(category)) continue;
             Draw.round(ms, cardX(), my, cardW(), heightOf(m), 6, Draw.CARD);
             font.draw(ms, m.name, cardX() + 10, my + 8, m.enabled ? Draw.TEXT : Draw.MUTED);
-            drawSwitch(ms, cardX() + cardW() - 30, my + 7, m.enabled);
+            drawSwitch(ms, cardX() + cardW() - 30, my + 7, m.anim);
             if (m.expanded) {
                 int ry = my + CARD_H;
                 for (Module.Toggle t : m.toggles) {
                     font.draw(ms, t.name, cardX() + 18, ry + 5, Draw.MUTED);
-                    drawSwitch(ms, cardX() + cardW() - 30, ry + 4, t.value);
+                    drawSwitch(ms, cardX() + cardW() - 30, ry + 4, t.value ? 1 : 0);
                     ry += ROW_H;
                 }
                 for (Module.Slider s : m.sliders) {
@@ -76,6 +87,8 @@ public class ClickGui extends Screen {
             my += heightOf(m) + 6;
         }
         GL11.glDisable(GL11.GL_SCISSOR_TEST);
+        Draw.round(ms, x + 6, y + H - 38, SIDE - 12, 18, 5, Draw.CARD);
+        font.draw(ms, "Двигать HUD", x + 12, y + H - 33, Draw.ACCENT);
         font.draw(ms, "ПКМ — настройки", x + 10, y + H - 14, Draw.MUTED);
         super.render(ms, mouseX, mouseY, partial);
     }
@@ -94,9 +107,9 @@ public class ClickGui extends Screen {
         return true;
     }
 
-    private void drawSwitch(MatrixStack ms, int x, int y, boolean on) {
-        Draw.round(ms, x, y, 20, 10, 5, on ? Draw.ACCENT : Draw.OFF);
-        Draw.round(ms, on ? x + 11 : x + 1, y + 1, 8, 8, 4, Draw.TEXT);
+    private void drawSwitch(MatrixStack ms, int x, int y, float on) {
+        Draw.round(ms, x, y, 20, 10, 5, on > 0.5f ? Draw.ACCENT : Draw.OFF);
+        Draw.round(ms, x + 1 + Math.round(10 * on), y + 1, 8, 8, 4, Draw.TEXT);
     }
 
     private static boolean inside(double mx, double my, int x, int y, int w, int h) {
@@ -105,6 +118,10 @@ public class ClickGui extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        if (inside(mx, my, left() + 6, top() + H - 38, SIDE - 12, 18)) {
+            minecraft.setScreen(new HudEditor());
+            return true;
+        }
         int cy = top() + 34;
         for (String c : Modules.CATEGORIES) {
             if (inside(mx, my, left() + 6, cy, SIDE - 12, 20)) {
